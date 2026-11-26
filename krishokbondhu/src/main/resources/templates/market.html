@@ -31,6 +31,7 @@
           <th th:text="#{market.col.district}">জেলা</th><th th:text="#{market.col.quantity}">পরিমাণ</th>
           <th th:text="#{market.col.price}">দাম/কেজি</th><th th:text="#{market.col.total}">মোট দাম</th>
           <th th:text="#{market.col.contact}">যোগাযোগ</th>
+          <th th:if="${me != null and me.farmer}" th:text="#{market.col.actions}">কাজ</th>
         </tr></thead>
         <tbody>
           <tr th:each="l : ${listings}">
@@ -41,6 +42,15 @@
             <td th:text="'৳' + ${#numbers.formatDecimal(l.pricePerKg,1,1)}">0</td>
             <td th:text="'৳' + ${#numbers.formatDecimal(l.totalPrice(),1,0)}">0</td>
             <td><a th:href="'tel:' + ${l.phone}" th:text="${l.phone}">0</a></td>
+            <td th:if="${me != null and me.farmer}">
+              <div class="actions" th:if="${l.phone == me.phone}">
+                <a class="btn" th:href="@{/market/{id}/edit(id=${l.id})}" th:text="#{crop.edit}">সম্পাদনা</a>
+                <form method="post" th:action="@{/market/{id}/delete(id=${l.id})}"
+                      th:data-confirm="#{market.delete.confirm}" onsubmit="return confirm(this.dataset.confirm)">
+                  <button class="btn danger" type="submit" th:text="#{market.delete}">বিক্রি হয়েছে, মুছুন</button>
+                </form>
+              </div>
+            </td>
           </tr>
         </tbody>
       </table>

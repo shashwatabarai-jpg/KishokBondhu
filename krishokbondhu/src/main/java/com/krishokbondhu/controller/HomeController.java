@@ -94,4 +94,33 @@ public class HomeController {
         }
         return "redirect:/market";
     }
+
+    @GetMapping("/market/{id}/edit")
+    public String editListingForm(@PathVariable Long id, Model model, Principal principal) {
+        var listing = service.findOwnListing(principal.getName(), id);
+        if (listing == null) {
+            return "redirect:/market";
+        }
+        model.addAttribute("listing", listing);
+        return "edit-listing";
+    }
+
+    @PostMapping("/market/{id}/edit")
+    public String editListing(@PathVariable Long id,
+                              @RequestParam String crop,
+                              @RequestParam String district,
+                              @RequestParam double quantity,
+                              @RequestParam double price,
+                              Principal principal) {
+        if (!crop.isBlank() && !district.isBlank() && quantity > 0 && price > 0) {
+            service.updateListing(principal.getName(), id, crop.trim(), district.trim(), quantity, price);
+        }
+        return "redirect:/market";
+    }
+
+    @PostMapping("/market/{id}/delete")
+    public String deleteListing(@PathVariable Long id, Principal principal) {
+        service.deleteListing(principal.getName(), id);
+        return "redirect:/market";
+    }
 }

@@ -136,4 +136,27 @@ public class FarmService {
     public List<Listing> getListings() {
         return listingRepository.findAllByOrderByIdDesc();
     }
+
+    /** শুধু বিজ্ঞাপনের মালিক (মোবাইল নম্বর মিললে) নিজের বিজ্ঞাপন পায়; নইলে null। */
+    @Transactional(readOnly = true)
+    public Listing findOwnListing(String phone, Long id) {
+        return listingRepository.findById(id)
+                .filter(l -> l.getPhone().equals(phone))
+                .orElse(null);
+    }
+
+    public void updateListing(String phone, Long id, String crop, String district, double qty, double price) {
+        Listing l = findOwnListing(phone, id);
+        if (l != null) {
+            l.update(crop, district, qty, price);
+        }
+    }
+
+    /** বিক্রি হয়ে গেলে বা আর দরকার না হলে মালিক বিজ্ঞাপন মুছতে পারে। */
+    public void deleteListing(String phone, Long id) {
+        Listing l = findOwnListing(phone, id);
+        if (l != null) {
+            listingRepository.delete(l);
+        }
+    }
 }
