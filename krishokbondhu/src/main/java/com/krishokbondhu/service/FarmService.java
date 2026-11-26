@@ -3,39 +3,95 @@ package com.krishokbondhu.service;
 import com.krishokbondhu.model.*;
 import com.krishokbondhu.repository.FarmerRepository;
 import com.krishokbondhu.repository.ListingRepository;
+import com.krishokbondhu.repository.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
-/** Business logic. Data now lives in MySQL, so it stays after restart. */
+/** Business logic. Data lives in MySQL, so it stays after restart. */
 @Service
 @Transactional
 public class FarmService {
+    private final UserRepository userRepository;
     private final FarmerRepository farmerRepository;
     private final ListingRepository listingRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public FarmService(FarmerRepository farmerRepository, ListingRepository listingRepository) {
+    public FarmService(UserRepository userRepository,
+                       FarmerRepository farmerRepository,
+                       ListingRepository listingRepository,
+                       PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
         this.farmerRepository = farmerRepository;
         this.listingRepository = listingRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
-    /** প্রথমবার চালালে ডেমো data বসায়; পরে আর বসায় না। */
-    public void seedIfEmpty() {
-        if (farmerRepository.count() == 0) {
-            farmerRepository.save(new Farmer("রহিম উদ্দিন", "01700-000000"));
-            addCrop("rice", "আমন ধান", 2.5);
-            addCrop("vegetable", "ফুলকপি", 0.5);
+    // ---------- অ্যাকাউন্ট ----------
+
+    /**
+     * মোবাইল নম্বর এক ফরম্যাটে আনে: বাংলা অঙ্ক, স্পেস, ড্যাশ, +88 সরিয়ে 01XXXXXXXXX।
+     * বাংলাদেশি নম্বর না হলে null ফেরত দেয়।
+     */
+    public static String normalizePhone(String raw) {
+        if (raw == null) {
+            return null;
         }
-        if (listingRepository.count() == 0) {
-            addListing("আলু", "করিম মিয়া", "01800-111111", "বগুড়া", 500, 28);
-            addListing("আমন ধান", "সালমা বেগম", "01900-222222", "দিনাজপুর", 1200, 42);
+        StringBuilder sb = new StringBuilder();
+        for (char ch : raw.toCharArray()) {
+            if (ch >= '০' && ch <= '৯') {
+                sb.append((char) ('0' + (ch - '০')));
+            } else if (!Character.isWhitespace(ch) && ch != '-') {
+                sb.append(ch);
+            }
         }
+        String p = sb.toString();
+        if (p.startsWith("+88")) {
+            p = p.substring(3);
+        } else if (p.startsWith("88") && p.length() == 13) {
+            p = p.substring(2);
+        }
+        return p.matches("01[3-9]\\d{8}") ? p : null;
+    }
+
+    @Transactional(readOnly = true)
+    public boolean phoneTaken(String phone) {
+        return userRepository.existsByPhone(phone);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<User> findUser(String phone) {
+        return userRepository.findByPhone(phone);
+    }
+
+    /** role = "buyer" হলে ক্রেতা, নইলে কৃষক। পাসওয়ার্ড হ্যাশ করে রাখা হয়। */
+    public User register(String name, String phone, String role, String rawPassword) {
+        String hash = passwordEncoder.encode(rawPassword);
+        User user = "buyer".equals(role)
+                ? new Buyer(name, phone, hash)
+                : new Farmer(name, phone, hash);
+        return userRepository.save(user);
+    }
+
+    // ---------- ফসল (শুধু লগইন করা কৃষকের নিজের) ----------
+
+    @Transactional(readOnly = true)
+    public Optional<Farmer> findFarmer(String phone) {
+        return farmerRepository.findByPhone(phone);
+    }
+
+    @Transactional(readOnly = true)
+    public Farmer requireFarmer(String phone) {
+        return farmerRepository.findByPhone(phone)
+                .orElseThrow(() -> new IllegalStateException("Farmer not found"));
     }
 
     /** Factory: returns the right subclass; callers only see "Crop". */
-    public Crop addCrop(String type, String name, double area) {
-        Farmer farmer = getFarmer();
+    public Crop addCrop(String phone, String type, String name, double area) {
+        Farmer farmer = requireFarmer(phone);
         Crop crop = switch (type) {
             case "rice" -> new Rice(name, area);
             case "wheat" -> new Wheat(name, area);
@@ -46,19 +102,34 @@ public class FarmService {
         return crop;
     }
 
-    public void deleteCrop(Long id) {
-        getFarmer().removeCrop(id);
-    }
-
+    /** অন্যের ফসল খোঁজা যায় না: শুধু এই কৃষকের তালিকাতেই খোঁজা হয়। */
     @Transactional(readOnly = true)
-    public Farmer getFarmer() {
-        return farmerRepository.findFirstByOrderByIdAsc()
-                .orElseThrow(() -> new IllegalStateException("কোনো কৃষক পাওয়া যায়নি"));
+    public Crop findCrop(String phone, Long id) {
+        return requireFarmer(phone).getCrops().stream()
+                .filter(c -> c.getId().equals(id))
+                .findFirst()
+                .orElse(null);
     }
 
-    public void addListing(String crop, String farmerName, String phone,
-                           String district, double qty, double price) {
-        listingRepository.save(new Listing(crop, farmerName, phone, district, qty, price));
+    /** নাম ও জমির পরিমাণ বদলায়; ফসলের ধরন বদলানো যায় না। */
+    public void updateCrop(String phone, Long id, String name, double area) {
+        Crop crop = findCrop(phone, id);
+        if (crop != null) {
+            crop.setName(name);
+            crop.setAreaInAcre(area);
+        }
+    }
+
+    public void deleteCrop(String phone, Long id) {
+        requireFarmer(phone).removeCrop(id);
+    }
+
+    // ---------- বাজার ----------
+
+    /** বিক্রেতার নাম ও নম্বর লগইন করা কৃষকের অ্যাকাউন্ট থেকে বসে। */
+    public void addListing(String phone, String crop, String district, double qty, double price) {
+        Farmer farmer = requireFarmer(phone);
+        listingRepository.save(new Listing(crop, farmer.getName(), farmer.getPhone(), district, qty, price));
     }
 
     @Transactional(readOnly = true)

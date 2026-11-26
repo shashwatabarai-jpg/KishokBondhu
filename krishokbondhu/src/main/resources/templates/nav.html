@@ -1,10 +1,20 @@
 <header class="top" th:fragment="nav">
   <div class="in">
-    <a class="brand" href="/">কৃষকবন্ধু</a>
+    <a class="brand" href="/" th:text="#{app.name}">কৃষকবন্ধু</a>
     <nav>
-      <a href="/">হোম</a>
-      <a href="/crops">আমার ফসল</a>
-      <a href="/market">বাজার</a>
+      <a href="/" th:text="#{nav.home}">হোম</a>
+      <a href="/crops" th:if="${me != null and me.farmer}" th:text="#{nav.crops}">আমার ফসল</a>
+      <a href="/market" th:if="${me != null}" th:text="#{nav.market}">বাজার</a>
+      <span class="who" th:if="${me != null}" th:text="${me.name}">নাম</span>
+      <a href="/login" th:if="${me == null}" th:text="#{nav.login}">লগইন</a>
+      <a class="pill" href="/register" th:if="${me == null}" th:text="#{nav.register}">নিবন্ধন</a>
+      <form class="inline" method="post" th:action="@{/logout}" th:if="${me != null}">
+        <button class="linkbtn" type="submit" th:text="#{nav.logout}">লগআউট</button>
+      </form>
+      <span class="lang">
+        <a href="?lang=bn" th:classappend="${#locale.language == 'bn'} ? 'on'">বাংলা</a>
+        <a href="?lang=en" th:classappend="${#locale.language == 'en'} ? 'on'">English</a>
+      </span>
     </nav>
   </div>
 </header>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="#{title.login}">কৃষকবন্ধু</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div th:replace="~{nav :: nav}"></div>
+  <main>
+    <h2 th:text="#{login.heading}">লগইন করুন</h2>
+    <div class="alert ok" th:if="${param.registered != null}" th:text="#{login.registered}">নিবন্ধন সফল।</div>
+    <div class="alert ok" th:if="${param.logout != null}" th:text="#{login.logout}">লগআউট হয়েছে।</div>
+    <div class="alert bad" th:if="${param.error != null}" th:text="#{login.error}">ভুল।</div>
+    <form class="box auth" method="post" th:action="@{/login}">
+      <div><label for="phone" th:text="#{login.phone}">মোবাইল নম্বর</label>
+        <input id="phone" name="phone" inputmode="tel" autocomplete="username" required autofocus></div>
+      <div><label for="password" th:text="#{login.password}">পাসওয়ার্ড</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <div><button class="btn" type="submit" th:text="#{login.btn}">লগইন</button></div>
+    </form>
+    <p><span th:text="#{login.noAccount}">অ্যাকাউন্ট নেই?</span> <a href="/register" th:text="#{nav.register}">নিবন্ধন</a></p>
+  </main>
+  <footer th:text="#{app.name}">কৃষকবন্ধু</footer>
+</body>
+</html>

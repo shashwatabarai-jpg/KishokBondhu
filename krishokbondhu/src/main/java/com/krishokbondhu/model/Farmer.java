@@ -15,8 +15,8 @@ public class Farmer extends User {
 
     protected Farmer() { }
 
-    public Farmer(String name, String phone) {
-        super(name, phone);
+    public Farmer(String name, String phone, String passwordHash) {
+        super(name, phone, passwordHash);
     }
 
     public void addCrop(Crop crop) {
@@ -40,5 +40,5 @@ public class Farmer extends User {
     }
 
     @Override
-    public String getRole() { return "কৃষক"; }
+    public String getRole() { return "farmer"; }
 }

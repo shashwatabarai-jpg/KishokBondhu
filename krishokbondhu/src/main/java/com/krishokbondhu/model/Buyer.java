@@ -7,10 +7,10 @@ import jakarta.persistence.*;
 public class Buyer extends User {
     protected Buyer() { }
 
-    public Buyer(String name, String phone) {
-        super(name, phone);
+    public Buyer(String name, String phone, String passwordHash) {
+        super(name, phone, passwordHash);
     }
 
     @Override
-    public String getRole() { return "ক্রেতা"; }
+    public String getRole() { return "buyer"; }
 }

@@ -11,7 +11,7 @@ a{color:var(--paddy-dark)}
 .brand{font-weight:700;font-size:1.3rem;color:var(--straw);text-decoration:none;margin-right:auto}
 .top nav a{color:#fff;text-decoration:none;padding:.3rem .2rem;border-bottom:2px solid transparent}
 .top nav a:hover,.top nav a:focus-visible{border-color:var(--straw);outline:none}
-.top nav a+a{margin-left:1.2rem}
+.top nav{display:flex;align-items:center;gap:1.1rem;flex-wrap:wrap}
 main{max-width:1000px;margin:auto;padding:1.5rem 1.2rem 3rem}
 
 /* hero: furrow lines of a ploughed field are the one memorable thing */
@@ -31,7 +31,7 @@ main{max-width:1000px;margin:auto;padding:1.5rem 1.2rem 3rem}
 .stats b{display:block;font-size:1.9rem;color:var(--paddy)}
 h2{margin:2rem 0 .8rem}
 .crop{background:var(--paper);border-left:6px solid var(--paddy);padding:1rem 1.2rem;margin-bottom:.9rem}
-.crop.c-গম{border-color:var(--mustard)} .crop.c-সবজি{border-color:#6a8f3b}
+.crop.c-wheat{border-color:var(--mustard)} .crop.c-vegetable{border-color:#6a8f3b}
 .crop h3{margin:0}
 .crop .meta{color:#6b5a4e;margin:.2rem 0}
 .crop .num{font-weight:700;color:var(--paddy-dark)}
@@ -45,3 +45,22 @@ th{background:var(--soil);color:#fff;font-weight:600}
 .scroll{overflow-x:auto}
 .empty{padding:1.2rem;background:var(--paper);border:1px dashed var(--line)}
 footer{text-align:center;color:#6b5a4e;padding:1.5rem}
+
+/* login, register, language switch */
+.top nav .who{color:var(--straw);font-weight:600}
+.top nav a.pill{background:var(--mustard);padding:.3rem .8rem;border-radius:999px;border-bottom:0}
+form.inline{display:inline;margin:0}
+.linkbtn{background:none;border:0;color:#fff;font:inherit;cursor:pointer;padding:.3rem .2rem;border-bottom:2px solid transparent}
+.linkbtn:hover,.linkbtn:focus-visible{border-color:var(--straw);outline:none}
+.lang{display:inline-flex;gap:.3rem;border:1px solid #7a6a5f;border-radius:999px;padding:.1rem .3rem}
+.top nav .lang a{padding:.1rem .6rem;border-radius:999px;border-bottom:0;font-size:.9rem}
+.top nav .lang a.on{background:var(--straw);color:var(--soil);font-weight:700}
+.btn.ghost{background:transparent;border:2px solid #fff;margin-left:.4rem}
+.btn.ghost:hover{background:rgba(255,255,255,.15)}
+.actions{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.alert{padding:.7rem 1rem;border-radius:4px;margin:0 0 1rem;max-width:520px}
+.alert.ok{background:#e1efdc;border:1px solid #9cc28f}
+.alert.bad{background:#f6dcd7;border:1px solid #d49a90}
+form.box.auth{max-width:520px;grid-template-columns:1fr}
+small{color:#6b5a4e}
+.meta{color:#6b5a4e}

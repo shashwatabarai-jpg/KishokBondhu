@@ -30,14 +30,17 @@ public abstract class Crop {
     public String getName()       { return name; }
     public double getAreaInAcre() { return areaInAcre; }
 
+    public void setName(String name)              { this.name = name; }
+    public void setAreaInAcre(double areaInAcre)  { this.areaInAcre = areaInAcre; }
+
     // শুধু Farmer.addCrop() ব্যবহার করবে (একই package)
     void setFarmer(Farmer farmer) { this.farmer = farmer; }
 
     /** Each subclass supplies its own numbers. */
     protected abstract double yieldKgPerAcre();
-    public abstract String getCategory();
-    public abstract String getSeason();
-    public abstract String getTip();
+
+    /** ফসলের ধরনের কোড: "rice", "wheat" বা "vegetable"। লেখা (বাংলা/English) আসে messages ফাইল থেকে। */
+    public abstract String getType();
 
     /** Shared logic that relies on the subclass method (POLYMORPHISM). */
     public double expectedYield() {

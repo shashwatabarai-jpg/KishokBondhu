@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="#{title.register}">কৃষকবন্ধু</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div th:replace="~{nav :: nav}"></div>
+  <main>
+    <h2 th:text="#{register.heading}">নতুন অ্যাকাউন্ট খুলুন</h2>
+    <div class="alert bad" th:if="${error != null}" th:text="#{${error}}">ত্রুটি</div>
+    <form class="box auth" method="post" th:action="@{/register}">
+      <div><label for="name" th:text="#{register.name}">আপনার নাম</label>
+        <input id="name" name="name" th:value="${name}" maxlength="100" required autofocus></div>
+      <div><label for="phone" th:text="#{login.phone}">মোবাইল নম্বর</label>
+        <input id="phone" name="phone" th:value="${phone}" inputmode="tel" autocomplete="username" placeholder="01712345678" required></div>
+      <div><label for="role" th:text="#{register.role}">আপনি কে?</label>
+        <select id="role" name="role">
+          <option value="farmer" th:selected="${role == 'farmer'}" th:text="#{role.farmer}">কৃষক</option>
+          <option value="buyer" th:selected="${role == 'buyer'}" th:text="#{role.buyer}">ক্রেতা</option>
+        </select></div>
+      <div><label for="password" th:text="#{login.password}">পাসওয়ার্ড</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" minlength="6" required>
+        <small th:text="#{register.passwordHint}">কমপক্ষে ৬ অক্ষর</small></div>
+      <div><label for="confirm" th:text="#{register.confirm}">পাসওয়ার্ড আবার লিখুন</label>
+        <input id="confirm" name="confirm" type="password" autocomplete="new-password" required></div>
+      <div><button class="btn" type="submit" th:text="#{register.btn}">নিবন্ধন করুন</button></div>
+    </form>
+    <p><span th:text="#{register.haveAccount}">আগে থেকেই অ্যাকাউন্ট আছে?</span> <a href="/login" th:text="#{nav.login}">লগইন</a></p>
+  </main>
+  <footer th:text="#{app.name}">কৃষকবন্ধু</footer>
+</body>
+</html>
