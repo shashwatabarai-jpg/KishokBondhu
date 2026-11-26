@@ -1,0 +1,47 @@
+:root{
+  --paddy:#2f5d3a; --paddy-dark:#1f3f28; --soil:#3a2b22;
+  --straw:#e3c874; --mustard:#c98a1b; --field:#edf1e8; --paper:#ffffff; --line:#cdd6c4;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hind Siliguri","Noto Sans Bengali","Kalpurush",system-ui,sans-serif;
+  background:var(--field);color:var(--soil);font-size:17px;line-height:1.65}
+a{color:var(--paddy-dark)}
+.top{background:var(--soil);color:#fff}
+.top .in{max-width:1000px;margin:auto;display:flex;align-items:center;gap:1.5rem;padding:.8rem 1.2rem;flex-wrap:wrap}
+.brand{font-weight:700;font-size:1.3rem;color:var(--straw);text-decoration:none;margin-right:auto}
+.top nav a{color:#fff;text-decoration:none;padding:.3rem .2rem;border-bottom:2px solid transparent}
+.top nav a:hover,.top nav a:focus-visible{border-color:var(--straw);outline:none}
+.top nav a+a{margin-left:1.2rem}
+main{max-width:1000px;margin:auto;padding:1.5rem 1.2rem 3rem}
+
+/* hero: furrow lines of a ploughed field are the one memorable thing */
+.hero{background:var(--paddy);color:#fff;padding:3rem 1.5rem 0;border-radius:6px;overflow:hidden}
+.hero h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.2;margin:0 0 .6rem;max-width:16ch}
+.hero p{max-width:46ch;margin:0 0 1.5rem;color:#e3ecdf}
+.furrows{height:90px;margin:1.5rem -1.5rem 0;
+  background:repeating-linear-gradient(172deg,var(--paddy-dark) 0 10px,var(--paddy) 10px 22px,var(--straw) 22px 26px,var(--paddy) 26px 38px)}
+.btn{display:inline-block;background:var(--mustard);color:#fff;border:0;border-radius:4px;
+  padding:.6rem 1.2rem;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.btn:hover{background:#a97212}
+.btn.danger{background:#a63a2b}
+.btn.danger:hover{background:#852d21}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--straw);outline-offset:2px}
+
+.stats{display:flex;gap:2.5rem;flex-wrap:wrap;margin:1.8rem 0}
+.stats b{display:block;font-size:1.9rem;color:var(--paddy)}
+h2{margin:2rem 0 .8rem}
+.crop{background:var(--paper);border-left:6px solid var(--paddy);padding:1rem 1.2rem;margin-bottom:.9rem}
+.crop.c-গম{border-color:var(--mustard)} .crop.c-সবজি{border-color:#6a8f3b}
+.crop h3{margin:0}
+.crop .meta{color:#6b5a4e;margin:.2rem 0}
+.crop .num{font-weight:700;color:var(--paddy-dark)}
+form.box{background:var(--paper);border:1px solid var(--line);padding:1.2rem;display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.9rem;align-items:end}
+label{display:block;font-size:.95rem;font-weight:600}
+input,select{width:100%;font:inherit;padding:.5rem;border:1px solid var(--line);border-radius:4px;background:#fff}
+table{width:100%;border-collapse:collapse;background:var(--paper)}
+th,td{text-align:left;padding:.7rem .8rem;border-bottom:1px solid var(--line)}
+th{background:var(--soil);color:#fff;font-weight:600}
+.scroll{overflow-x:auto}
+.empty{padding:1.2rem;background:var(--paper);border:1px dashed var(--line)}
+footer{text-align:center;color:#6b5a4e;padding:1.5rem}

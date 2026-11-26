@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="bn" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>বাজার | কৃষকবন্ধু</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div th:replace="~{nav :: nav}"></div>
+  <main>
+    <h2>বিক্রির বিজ্ঞাপন দিন</h2>
+    <form class="box" method="post" action="/market">
+      <div><label for="crop">ফসলের নাম</label><input id="crop" name="crop" required></div>
+      <div><label for="farmerName">আপনার নাম</label><input id="farmerName" name="farmerName" required></div>
+      <div><label for="phone">মোবাইল নম্বর</label><input id="phone" name="phone" required></div>
+      <div><label for="district">জেলা</label><input id="district" name="district" required></div>
+      <div><label for="quantity">পরিমাণ (কেজি)</label><input id="quantity" name="quantity" type="number" step="0.1" min="0.1" required></div>
+      <div><label for="price">দাম (টাকা/কেজি)</label><input id="price" name="price" type="number" step="0.1" min="0.1" required></div>
+      <div><button class="btn" type="submit">বিজ্ঞাপন দিন</button></div>
+    </form>
+
+    <h2>বাজারে এখন</h2>
+    <div class="empty" th:if="${listings.isEmpty()}">কোনো বিজ্ঞাপন নেই। প্রথম বিজ্ঞাপনটি আপনিই দিন।</div>
+    <div class="scroll" th:unless="${listings.isEmpty()}">
+      <table>
+        <thead><tr><th>ফসল</th><th>বিক্রেতা</th><th>জেলা</th><th>পরিমাণ</th><th>দাম/কেজি</th><th>মোট দাম</th><th>যোগাযোগ</th></tr></thead>
+        <tbody>
+          <tr th:each="l : ${listings}">
+            <td th:text="${l.title}">আলু</td>
+            <td th:text="${l.farmerName}">নাম</td>
+            <td th:text="${l.district}">জেলা</td>
+            <td th:text="${#numbers.formatDecimal(l.quantityKg,1,0)} + ' কেজি'">0</td>
+            <td th:text="'৳' + ${#numbers.formatDecimal(l.pricePerKg,1,1)}">0</td>
+            <td th:text="'৳' + ${#numbers.formatDecimal(l.totalPrice(),1,0)}">0</td>
+            <td th:text="${l.phone}">0</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+  <footer>কৃষকবন্ধু</footer>
+</body>
+</html>

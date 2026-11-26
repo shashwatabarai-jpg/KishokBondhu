@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="bn" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>আমার ফসল | কৃষকবন্ধু</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div th:replace="~{nav :: nav}"></div>
+  <main>
+    <h2>নতুন ফসল যোগ করুন</h2>
+    <form class="box" method="post" action="/crops">
+      <div><label for="type">ফসলের ধরন</label>
+        <select id="type" name="type">
+          <option value="rice">ধান</option>
+          <option value="wheat">গম</option>
+          <option value="vegetable">সবজি</option>
+        </select></div>
+      <div><label for="name">ফসলের নাম</label>
+        <input id="name" name="name" required placeholder="যেমন: বোরো ধান"></div>
+      <div><label for="area">জমির পরিমাণ (একর)</label>
+        <input id="area" name="area" type="number" step="0.01" min="0.01" required></div>
+      <div><button class="btn" type="submit">ফসল যোগ করুন</button></div>
+    </form>
+
+    <h2>আপনার ফসলসমূহ</h2>
+    <div class="empty" th:if="${farmer.crops.isEmpty()}">এখনও কোনো ফসল যোগ করা হয়নি। উপরের ফর্ম থেকে প্রথম ফসলটি যোগ করুন।</div>
+    <div class="crop" th:each="c : ${farmer.crops}" th:classappend="'c-' + ${c.category}">
+      <h3 th:text="${c.name} + ' (' + ${c.category} + ')'">ধান</h3>
+      <p class="meta" th:text="'জমি: ' + ${c.areaInAcre} + ' একর'">জমি</p>
+      <p>সম্ভাব্য ফলন: <span class="num" th:text="${#numbers.formatDecimal(c.expectedYield(),1,0)} + ' কেজি'">0</span></p>
+      <p class="meta" th:text="${c.season}">মৌসুম</p>
+      <p th:text="${c.tip}">পরামর্শ</p>
+      <form method="post" th:action="@{/crops/{id}/delete(id=${c.id})}"
+            onsubmit="return confirm('এই ফসলটি মুছে ফেলবেন?')">
+        <button class="btn danger" type="submit">মুছুন</button>
+      </form>
+    </div>
+  </main>
+  <footer>কৃষকবন্ধু</footer>
+</body>
+</html>

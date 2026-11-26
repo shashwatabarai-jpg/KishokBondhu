@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="bn" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>কৃষকবন্ধু</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div th:replace="~{nav :: nav}"></div>
+  <main>
+    <section class="hero">
+      <h1>আপনার ফসলের হিসাব, আপনার হাতের মুঠোয়</h1>
+      <p>কত ফলন হবে তা আগেই জানুন, তারপর সরাসরি ক্রেতার কাছে ফসল বিক্রির বিজ্ঞাপন দিন।</p>
+      <a class="btn" href="/crops">ফসল যোগ করুন</a>
+      <div class="furrows"></div>
+    </section>
+
+    <div class="stats">
+      <div><b th:text="${farmer.crops.size()}">0</b>আপনার ফসল</div>
+      <div><b th:text="${#numbers.formatDecimal(farmer.totalExpectedYield(),1,0)} + ' কেজি'">0</b>মোট সম্ভাব্য ফলন</div>
+      <div><b th:text="${listingCount}">0</b>বাজারে বিজ্ঞাপন</div>
+    </div>
+    <p>স্বাগতম, <strong th:text="${farmer.name}">কৃষক</strong> (<span th:text="${farmer.role}">কৃষক</span>)।</p>
+  </main>
+  <footer>কৃষকবন্ধু</footer>
+</body>
+</html>
