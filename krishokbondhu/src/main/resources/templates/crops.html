@@ -5,43 +5,71 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="#{title.crops}">কৃষকবন্ধু</title>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22&gt;&lt;text y=%22.9em%22 font-size=%2290%22&gt;🌾&lt;/text&gt;&lt;/svg&gt;">
   <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
 </head>
 <body>
   <div th:replace="~{nav :: nav}"></div>
   <main>
-    <h2 th:text="#{crops.add.heading}">নতুন ফসল যোগ করুন</h2>
+    <div class="alert warn" th:if="${atRiskCount > 0}">
+      <strong th:text="'⚠ ' + #{crops.risk.banner(${atRiskCount})}">সতর্কতা</strong>
+      <span th:text="#{crops.risk.text}">এখনই বিক্রির বিজ্ঞাপন দিন।</span>
+    </div>
+
+    <h2 style="margin-top:.5rem" th:text="#{crops.add.heading}">নতুন ফসল যোগ করুন</h2>
     <form class="box" method="post" th:action="@{/crops}">
       <div><label for="type" th:text="#{crops.type}">ফসলের ধরন</label>
         <select id="type" name="type">
           <option value="rice" th:text="#{crop.type.rice}">ধান</option>
           <option value="wheat" th:text="#{crop.type.wheat}">গম</option>
           <option value="vegetable" th:text="#{crop.type.vegetable}">সবজি</option>
+          <option value="fruit" th:text="#{crop.type.fruit}">ফল</option>
         </select></div>
       <div><label for="name" th:text="#{crops.name}">ফসলের নাম</label>
         <input id="name" name="name" required th:placeholder="#{crops.name.placeholder}"></div>
       <div><label for="area" th:text="#{crops.area}">জমির পরিমাণ (একর)</label>
         <input id="area" name="area" type="number" step="0.01" min="0.01" required></div>
+      <div><label for="harvestDate" th:text="#{crops.harvest}">কাটার তারিখ (ঐচ্ছিক)</label>
+        <input id="harvestDate" name="harvestDate" type="date">
+        <p class="hint" th:text="#{crops.harvest.hint}">তারিখ দিলে কবে নষ্ট হতে পারে তা হিসাব হবে।</p></div>
       <div><button class="btn" type="submit" th:text="#{btn.addCrop}">ফসল যোগ করুন</button></div>
     </form>
 
     <h2 th:text="#{crops.list.heading}">আপনার ফসলসমূহ</h2>
     <div class="empty" th:if="${farmer.crops.isEmpty()}" th:text="#{crops.empty}">এখনও কোনো ফসল নেই।</div>
-    <div class="crop" th:each="c : ${farmer.crops}" th:classappend="'c-' + ${c.type}">
-      <h3 th:text="${c.name} + ' (' + #{'crop.type.' + ${c.type}} + ')'">ধান</h3>
-      <p class="meta" th:text="#{crops.land} + ' ' + ${#numbers.formatDecimal(c.areaInAcre,1,2)} + ' ' + #{unit.acre}">জমি</p>
-      <p><span th:text="#{crops.yield}">সম্ভাব্য ফলন:</span> <span class="num" th:text="${#numbers.formatDecimal(c.expectedYield(),1,0)} + ' ' + #{unit.kg}">0</span></p>
-      <p class="meta" th:text="#{'crop.season.' + ${c.type}}">মৌসুম</p>
-      <p th:text="#{'crop.tip.' + ${c.type}}">পরামর্শ</p>
-      <div class="actions">
-        <a class="btn" th:href="@{/crops/{id}/edit(id=${c.id})}" th:text="#{crop.edit}">সম্পাদনা</a>
-        <form method="post" th:action="@{/crops/{id}/delete(id=${c.id})}"
-              th:data-confirm="#{crop.delete.confirm}" onsubmit="return confirm(this.dataset.confirm)">
-          <button class="btn danger" type="submit" th:text="#{crop.delete}">মুছুন</button>
-        </form>
+    <div class="crop-grid">
+      <div class="crop" th:each="c : ${farmer.crops}" th:classappend="'c-' + ${c.type} + (${c.atRisk} ? ' risk' : '')">
+        <div class="top-row">
+          <h3 th:text="${c.name} + ' (' + #{'crop.type.' + ${c.type}} + ')'">ধান</h3>
+          <span class="chip" th:classappend="${c.freshness}" th:text="#{'crop.fresh.' + ${c.freshness}}">তাজা</span>
+        </div>
+        <p class="meta" th:if="${c.perishable}" th:text="'💧 ' + #{crop.perishable}">দ্রুত নষ্ট হয়</p>
+        <div class="facts">
+          <div><span th:text="#{crops.f.area}">জমি</span><b th:text="${#numbers.formatDecimal(c.areaInAcre,1,2)} + ' ' + #{unit.acre}">0</b></div>
+          <div><span th:text="#{crops.f.yield}">সম্ভাব্য ফলন</span><b class="num" th:text="${#numbers.formatDecimal(c.expectedYield(),1,0)} + ' ' + #{unit.kg}">0</b></div>
+          <div><span th:text="#{crops.f.shelf}">ভালো থাকে</span><b th:text="#{crop.shelf(${c.shelfLifeDays()})}">0 দিন</b></div>
+          <div><span th:text="#{crops.f.harvest}">কাটার তারিখ</span><b th:text="${c.harvestDate != null} ? ${c.harvestDate} : '—'">—</b></div>
+          <div th:if="${c.expiryDate != null}"><span th:text="#{crops.f.expiry}">শেষ তারিখ</span><b th:text="${c.expiryDate}">—</b></div>
+          <div th:if="${c.expiryDate != null}"><span th:text="#{crops.f.left}">বাকি</span>
+            <b th:if="${c.daysLeft() >= 0}" th:text="#{crop.daysLeft(${c.daysLeft()})}">0</b>
+            <b th:if="${c.daysLeft() < 0}" th:text="#{crop.expiredAgo(${-c.daysLeft()})}">0</b></div>
+        </div>
+        <p class="meta" th:if="${c.harvestDate == null}" th:text="#{crop.noHarvest}">কাটার তারিখ দিলে মেয়াদ হিসাব হবে।</p>
+        <p class="meta" th:text="#{'crop.season.' + ${c.type}}">মৌসুম</p>
+        <p class="tip" th:text="'💡 ' + #{'crop.tip.' + ${c.type}}">পরামর্শ</p>
+        <div class="actions">
+          <a class="btn sm" th:classappend="${c.atRisk} ? 'danger' : 'gold'" th:href="@{/market(cropId=${c.id})}"
+             th:text="${c.atRisk} ? ('⏰ ' + #{crop.sellNow}) : #{crop.sell}">বিক্রি করুন</a>
+          <a class="btn sm outline" th:href="@{/crops/{id}/edit(id=${c.id})}" th:text="#{crop.edit}">সম্পাদনা</a>
+          <form class="inline" method="post" th:action="@{/crops/{id}/delete(id=${c.id})}"
+                th:data-confirm="#{crop.delete.confirm}" onsubmit="return confirm(this.dataset.confirm)">
+            <button class="btn sm danger" type="submit" th:text="#{crop.delete}">মুছুন</button>
+          </form>
+        </div>
       </div>
     </div>
   </main>
-  <footer th:text="#{app.name}">কৃষকবন্ধু</footer>
+  <div th:replace="~{nav :: footer}"></div>
 </body>
 </html>

@@ -1,10 +1,12 @@
 <header class="top" th:fragment="nav">
   <div class="in">
-    <a class="brand" href="/" th:text="#{app.name}">কৃষকবন্ধু</a>
+    <a class="brand" href="/"><span class="logo">🌾</span><span th:text="#{app.name}">কৃষকবন্ধু</span></a>
     <nav>
       <a href="/" th:text="#{nav.home}">হোম</a>
       <a href="/crops" th:if="${me != null and me.farmer}" th:text="#{nav.crops}">আমার ফসল</a>
-      <a href="/market" th:if="${me != null}" th:text="#{nav.market}">বাজার</a>
+      <a href="/market" th:text="#{nav.market}">বাজার</a>
+      <a href="/orders" th:if="${me != null}" th:text="#{nav.orders}">অর্ডার</a>
+      <a href="/chat" th:if="${me != null}" th:text="#{nav.messages}">বার্তা</a>
       <span class="who" th:if="${me != null}" th:text="${me.name}">নাম</span>
       <a href="/login" th:if="${me == null}" th:text="#{nav.login}">লগইন</a>
       <a class="pill" href="/register" th:if="${me == null}" th:text="#{nav.register}">নিবন্ধন</a>
@@ -18,3 +20,38 @@
     </nav>
   </div>
 </header>
+
+<footer class="site" th:fragment="footer">
+  <div class="in">
+    <div>
+      <b th:text="'🌾 ' + #{app.name}">কৃষকবন্ধু</b>
+      <span th:text="#{footer.tagline}">কৃষক ও ক্রেতার মধ্যে সরাসরি সেতু</span>
+    </div>
+    <div>
+      <b th:text="#{footer.links}">লিংক</b>
+      <a href="/market" th:text="#{nav.market}">বাজার</a>
+      <a href="/crops" th:if="${me != null and me.farmer}" th:text="#{nav.crops}">আমার ফসল</a>
+      <a href="/orders" th:if="${me != null}" th:text="#{nav.orders}">অর্ডার</a>
+    </div>
+    <div>
+      <b th:text="#{footer.account}">অ্যাকাউন্ট</b>
+      <a href="/login" th:if="${me == null}" th:text="#{nav.login}">লগইন</a>
+      <a href="/register" th:if="${me == null}" th:text="#{nav.register}">নিবন্ধন</a>
+      <a href="/chat" th:if="${me != null}" th:text="#{nav.messages}">বার্তা</a>
+    </div>
+  </div>
+  <div class="copy" th:text="#{footer.copy}">© কৃষকবন্ধু</div>
+</footer>
+
+<a class="lcard" th:fragment="mini(l)" th:classappend="${l.urgent} ? 'urgent'" href="/market" style="text-decoration:none;color:inherit">
+  <div class="img">
+    <img th:if="${l.imageUrl != null}" th:src="@{${l.imageUrl}}" th:alt="${l.title}" loading="lazy">
+    <span th:if="${l.imageUrl == null}">🌾</span>
+    <div class="tags"><span class="chip urgent" th:if="${l.urgent}" th:text="'⏰ ' + #{market.urgent}">তাড়াতাড়ি বিক্রি</span></div>
+  </div>
+  <div class="body">
+    <h3 th:text="${l.title}">টমেটো</h3>
+    <div class="price"><span th:text="'৳' + ${#numbers.formatDecimal(l.pricePerKg,1,1)}">৳0</span> <small>/ <span th:text="#{unit.kg}">কেজি</span></small></div>
+    <div class="info"><span th:text="'📍 ' + ${l.district}">জেলা</span><span th:text="${#numbers.formatDecimal(l.quantityKg,1,0)} + ' ' + #{unit.kg}">0</span></div>
+  </div>
+</a>

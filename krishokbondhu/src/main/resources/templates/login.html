@@ -5,24 +5,46 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="#{title.login}">কৃষকবন্ধু</title>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22&gt;&lt;text y=%22.9em%22 font-size=%2290%22&gt;🌾&lt;/text&gt;&lt;/svg&gt;">
   <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
 </head>
 <body>
   <div th:replace="~{nav :: nav}"></div>
   <main>
-    <h2 th:text="#{login.heading}">লগইন করুন</h2>
-    <div class="alert ok" th:if="${param.registered != null}" th:text="#{login.registered}">নিবন্ধন সফল।</div>
-    <div class="alert ok" th:if="${param.logout != null}" th:text="#{login.logout}">লগআউট হয়েছে।</div>
-    <div class="alert bad" th:if="${param.error != null}" th:text="#{login.error}">ভুল।</div>
-    <form class="box auth" method="post" th:action="@{/login}">
-      <div><label for="phone" th:text="#{login.phone}">মোবাইল নম্বর</label>
-        <input id="phone" name="phone" inputmode="tel" autocomplete="username" required autofocus></div>
-      <div><label for="password" th:text="#{login.password}">পাসওয়ার্ড</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required></div>
-      <div><button class="btn" type="submit" th:text="#{login.btn}">লগইন</button></div>
-    </form>
-    <p><span th:text="#{login.noAccount}">অ্যাকাউন্ট নেই?</span> <a href="/register" th:text="#{nav.register}">নিবন্ধন</a></p>
+    <div class="auth-wrap">
+      <aside class="auth-side">
+        <h2 th:text="'🌾 ' + #{app.name}">কৃষকবন্ধু</h2>
+        <p th:text="#{auth.side.text}">...</p>
+        <ul>
+          <li>✅ <span th:text="#{auth.side.p1}">...</span></li>
+          <li>✅ <span th:text="#{auth.side.p2}">...</span></li>
+          <li>✅ <span th:text="#{auth.side.p3}">...</span></li>
+        </ul>
+      </aside>
+      <section class="auth-form">
+        <h1 th:text="#{login.heading}">লগইন করুন</h1>
+        <p class="sub" th:text="#{login.sub}">স্বাগতম!</p>
+        <div class="alert ok" th:if="${param.registered != null}" th:text="#{login.registered}">নিবন্ধন সফল।</div>
+        <div class="alert ok" th:if="${param.logout != null}" th:text="#{login.logout}">লগআউট হয়েছে।</div>
+        <div class="alert bad" th:if="${param.error != null}" th:text="#{login.error}">ভুল।</div>
+        <form method="post" th:action="@{/login}">
+          <div class="fields">
+            <div><label for="phone" th:text="#{login.phone}">মোবাইল নম্বর</label>
+              <input id="phone" name="phone" inputmode="tel" autocomplete="username" placeholder="01712345678" required autofocus></div>
+            <div><label for="password" th:text="#{login.password}">পাসওয়ার্ড</label>
+              <div class="pw">
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+                <button type="button" th:data-show="#{auth.show}" th:data-hide="#{auth.hide}" th:text="#{auth.show}">দেখান</button>
+              </div></div>
+            <label class="remember"><input type="checkbox" name="remember"> <span th:text="#{login.remember}">আমাকে মনে রাখুন</span></label>
+            <button class="btn block" type="submit" th:text="#{login.btn}">লগইন</button>
+          </div>
+        </form>
+        <p class="switch"><span th:text="#{login.noAccount}">অ্যাকাউন্ট নেই?</span> <a href="/register" th:text="#{nav.register}">নিবন্ধন</a></p>
+      </section>
+    </div>
   </main>
-  <footer th:text="#{app.name}">কৃষকবন্ধু</footer>
+  <div th:replace="~{nav :: footer}"></div>
 </body>
 </html>

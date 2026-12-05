@@ -10,5 +10,6 @@ public class Wheat extends Crop {
     public Wheat(String name, double area) { super(name, area); }
 
     @Override protected double yieldKgPerAcre() { return 1000; }
-    @Override public String getType() { return "wheat"; }
+    @Override public int shelfLifeDays()        { return 180; }
+    @Override public String getType()           { return "wheat"; }
 }

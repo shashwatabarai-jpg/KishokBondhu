@@ -5,34 +5,102 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="#{title.home}">কৃষকবন্ধু</title>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22&gt;&lt;text y=%22.9em%22 font-size=%2290%22&gt;🌾&lt;/text&gt;&lt;/svg&gt;">
   <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
 </head>
 <body>
   <div th:replace="~{nav :: nav}"></div>
   <main>
     <section class="hero">
-      <h1 th:text="#{home.hero.title}">আপনার ফসলের হিসাব, আপনার হাতের মুঠোয়</h1>
-      <p th:text="${me != null and !me.farmer} ? #{home.hero.textBuyer} : #{home.hero.text}">টেক্সট</p>
-      <a class="btn" href="/crops" th:if="${me != null and me.farmer}" th:text="#{btn.addCrop}">ফসল যোগ করুন</a>
-      <a class="btn" href="/market" th:if="${me != null and !me.farmer}" th:text="#{btn.viewMarket}">বাজার দেখুন</a>
-      <th:block th:if="${me == null}">
-        <a class="btn" href="/register" th:text="#{nav.register}">নিবন্ধন</a>
-        <a class="btn ghost" href="/login" th:text="#{nav.login}">লগইন</a>
-      </th:block>
-      <div class="furrows"></div>
+      <span class="wheat">🌾</span>
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow" th:text="#{home.hero.eyebrow}">কৃষক ও ক্রেতার ডিজিটাল বাজার</span>
+          <h1 th:text="#{home.hero.title}">আপনার ফসল, সরাসরি ক্রেতার কাছে</h1>
+          <p th:text="${me != null and !me.farmer} ? #{home.hero.textBuyer} : #{home.hero.text}">টেক্সট</p>
+          <div class="btns">
+            <a class="btn gold" href="/crops" th:if="${me != null and me.farmer}" th:text="#{btn.addCrop}">ফসল যোগ করুন</a>
+            <a class="btn ghost" href="/market" th:if="${me != null}" th:text="#{btn.viewMarket}">বাজার দেখুন</a>
+            <th:block th:if="${me == null}">
+              <a class="btn gold" href="/register" th:text="#{nav.register}">নিবন্ধন</a>
+              <a class="btn ghost" href="/market" th:text="#{btn.viewMarket}">বাজার দেখুন</a>
+            </th:block>
+          </div>
+        </div>
+        <div class="hero-card" aria-hidden="true">
+          <div class="ph">🍅</div>
+          <div class="row"><h3 th:text="#{home.card.title}">টাটকা টমেটো</h3><span class="chip urgent" th:text="'⏰ ' + #{market.urgent}">তাড়াতাড়ি বিক্রি</span></div>
+          <div class="row"><span class="meta" th:text="#{home.card.meta}">📍 বগুড়া · ২০০ কেজি</span><span class="price" th:text="'৳35 / ' + #{unit.kg}">৳35</span></div>
+        </div>
+      </div>
     </section>
 
-    <div class="stats" th:if="${farmer != null}">
-      <div><b th:text="${farmer.crops.size()}">0</b><span th:text="#{stats.crops}">আপনার ফসল</span></div>
-      <div><b th:text="${#numbers.formatDecimal(farmer.totalExpectedYield(),1,0)} + ' ' + #{unit.kg}">0</b><span th:text="#{stats.yield}">মোট সম্ভাব্য ফলন</span></div>
-      <div><b th:text="${listingCount}">0</b><span th:text="#{stats.listings}">বাজারে বিজ্ঞাপন</span></div>
-    </div>
+    <!-- লগইন করা কৃষকের জন্য: নষ্ট হতে পারে এমন ফসলের সতর্কতা ও পরিসংখ্যান -->
+    <th:block th:if="${farmer != null}">
+      <div class="alert warn" th:if="${atRisk != null and !atRisk.isEmpty()}">
+        <strong th:text="'⚠ ' + #{crops.risk.banner(${atRisk.size()})}">সতর্কতা</strong>
+        <div class="actions" style="margin-top:.5rem">
+          <a class="btn sm danger" th:each="c : ${atRisk}" th:href="@{/market(cropId=${c.id})}" th:text="${c.name} + ' → ' + #{crop.sellNow}">বিক্রি করুন</a>
+        </div>
+      </div>
+      <div class="stats">
+        <div><b th:text="${farmer.crops.size()}">0</b><span th:text="#{stats.crops}">আপনার ফসল</span></div>
+        <div><b th:text="${#numbers.formatDecimal(farmer.totalExpectedYield(),1,0)} + ' ' + #{unit.kg}">0</b><span th:text="#{stats.yield}">মোট সম্ভাব্য ফলন</span></div>
+        <div><b th:text="${listingCount}">0</b><span th:text="#{stats.listings}">বাজারে বিজ্ঞাপন</span></div>
+      </div>
+    </th:block>
     <div class="stats" th:if="${me != null and farmer == null}">
       <div><b th:text="${listingCount}">0</b><span th:text="#{stats.listings}">বাজারে বিজ্ঞাপন</span></div>
     </div>
-    <p th:if="${me != null}"><span th:text="#{home.welcome}">স্বাগতম,</span>
-      <strong th:text="${me.name}">নাম</strong> (<span th:text="#{'role.' + ${me.role}}">কৃষক</span>)</p>
+
+    <div class="trust" th:if="${me == null}">
+      <div><b th:text="${listingCount}">0</b><span th:text="#{stats.listings}">বাজারে বিজ্ঞাপন</span></div>
+      <div><b th:text="${commissionRate} + '%'">5%</b><span th:text="#{home.trust.fee}">কমিশন</span></div>
+      <div><b>💬</b><span th:text="#{home.trust.chat}">চ্যাট</span></div>
+      <div><b>🌐</b><span th:text="#{home.trust.lang}">বাংলা ও English</span></div>
+    </div>
+
+    <!-- নষ্ট হওয়ার আগে বিক্রি -->
+    <th:block th:if="${urgentDeals != null and !urgentDeals.isEmpty()}">
+      <h2 th:text="'⏰ ' + #{home.urgent.heading}">তাড়াতাড়ি বিক্রি</h2>
+      <p class="sub" th:text="#{home.urgent.text}">কম সময় আছে, তাই এখনই নিন।</p>
+      <div class="listing-grid">
+        <th:block th:each="l : ${urgentDeals}"><a th:replace="~{nav :: mini(${l})}"></a></th:block>
+      </div>
+    </th:block>
+
+    <h2 th:text="#{home.latest.heading}">নতুন বিজ্ঞাপন</h2>
+    <div class="empty" th:if="${latest.isEmpty()}" th:text="#{market.empty}">কোনো বিজ্ঞাপন নেই।</div>
+    <div class="listing-grid" th:unless="${latest.isEmpty()}">
+      <th:block th:each="l : ${latest}"><a th:replace="~{nav :: mini(${l})}"></a></th:block>
+    </div>
+    <p style="margin-top:1rem"><a class="btn outline" href="/market" th:text="#{home.seeAll}">সব বিজ্ঞাপন দেখুন</a></p>
+
+    <h2 th:text="#{home.why}">কেন কৃষকবন্ধু?</h2>
+    <div class="features">
+      <div class="feature"><div class="ic">🌱</div><h3 th:text="#{home.f1.t}">ফসলের তথ্য</h3><p th:text="#{home.f1.d}">...</p></div>
+      <div class="feature"><div class="ic">⏰</div><h3 th:text="#{home.f2.t}">নষ্ট হওয়ার আগে বিক্রি</h3><p th:text="#{home.f2.d}">...</p></div>
+      <div class="feature"><div class="ic">📷</div><h3 th:text="#{home.f3.t}">ছবিসহ বিজ্ঞাপন</h3><p th:text="#{home.f3.d}">...</p></div>
+      <div class="feature"><div class="ic">💬</div><h3 th:text="#{home.f4.t}">সরাসরি চ্যাট</h3><p th:text="#{home.f4.d}">...</p></div>
+      <div class="feature"><div class="ic">🧾</div><h3 th:text="#{home.f5.t}">স্বচ্ছ কমিশন</h3><p th:text="#{home.f5.d(${commissionRate})}">...</p></div>
+      <div class="feature"><div class="ic">🌐</div><h3 th:text="#{home.f6.t}">বাংলা ও English</h3><p th:text="#{home.f6.d}">...</p></div>
+    </div>
+
+    <h2 th:text="#{home.how}">কীভাবে কাজ করে</h2>
+    <div class="steps">
+      <div class="step"><h3 th:text="#{home.s1.t}">অ্যাকাউন্ট</h3><p th:text="#{home.s1.d}">...</p></div>
+      <div class="step"><h3 th:text="#{home.s2.t}">বিজ্ঞাপন</h3><p th:text="#{home.s2.d}">...</p></div>
+      <div class="step"><h3 th:text="#{home.s3.t}">চ্যাট ও অর্ডার</h3><p th:text="#{home.s3.d}">...</p></div>
+    </div>
+
+    <section class="cta" th:if="${me == null}">
+      <h2 th:text="#{home.cta.title}">আজই শুরু করুন</h2>
+      <p th:text="#{home.cta.text}">বিনামূল্যে অ্যাকাউন্ট খুলুন।</p>
+      <a class="btn gold" href="/register" th:text="#{nav.register}">নিবন্ধন</a>
+      <a class="btn ghost" href="/login" th:text="#{nav.login}">লগইন</a>
+    </section>
   </main>
-  <footer th:text="#{app.name}">কৃষকবন্ধু</footer>
+  <div th:replace="~{nav :: footer}"></div>
 </body>
 </html>

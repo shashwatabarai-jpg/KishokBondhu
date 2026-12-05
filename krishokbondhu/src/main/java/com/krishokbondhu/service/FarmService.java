@@ -8,6 +8,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,15 +21,18 @@ public class FarmService {
     private final FarmerRepository farmerRepository;
     private final ListingRepository listingRepository;
     private final PasswordEncoder passwordEncoder;
+    private final FileStorageService files;
 
     public FarmService(UserRepository userRepository,
                        FarmerRepository farmerRepository,
                        ListingRepository listingRepository,
-                       PasswordEncoder passwordEncoder) {
+                       PasswordEncoder passwordEncoder,
+                       FileStorageService files) {
         this.userRepository = userRepository;
         this.farmerRepository = farmerRepository;
         this.listingRepository = listingRepository;
         this.passwordEncoder = passwordEncoder;
+        this.files = files;
     }
 
     // ---------- অ্যাকাউন্ট ----------
@@ -90,13 +95,15 @@ public class FarmService {
     }
 
     /** Factory: returns the right subclass; callers only see "Crop". */
-    public Crop addCrop(String phone, String type, String name, double area) {
+    public Crop addCrop(String phone, String type, String name, double area, LocalDate harvestDate) {
         Farmer farmer = requireFarmer(phone);
         Crop crop = switch (type) {
             case "rice" -> new Rice(name, area);
             case "wheat" -> new Wheat(name, area);
+            case "fruit" -> new Fruit(name, area);
             default -> new Vegetable(name, area);
         };
+        crop.setHarvestDate(harvestDate);
         farmer.addCrop(crop);
         farmerRepository.save(farmer);
         return crop;
@@ -111,12 +118,13 @@ public class FarmService {
                 .orElse(null);
     }
 
-    /** নাম ও জমির পরিমাণ বদলায়; ফসলের ধরন বদলানো যায় না। */
-    public void updateCrop(String phone, Long id, String name, double area) {
+    /** নাম, জমির পরিমাণ ও কাটার তারিখ বদলায়; ফসলের ধরন বদলানো যায় না। */
+    public void updateCrop(String phone, Long id, String name, double area, LocalDate harvestDate) {
         Crop crop = findCrop(phone, id);
         if (crop != null) {
             crop.setName(name);
             crop.setAreaInAcre(area);
+            crop.setHarvestDate(harvestDate);
         }
     }
 
@@ -127,14 +135,40 @@ public class FarmService {
     // ---------- বাজার ----------
 
     /** বিক্রেতার নাম ও নম্বর লগইন করা কৃষকের অ্যাকাউন্ট থেকে বসে। */
-    public void addListing(String phone, String crop, String district, double qty, double price) {
+    public void addListing(String phone, String crop, String district, double qty, double price,
+                           boolean urgent, LocalDate expiry, String imageFile) {
         Farmer farmer = requireFarmer(phone);
-        listingRepository.save(new Listing(crop, farmer.getName(), farmer.getPhone(), district, qty, price));
+        listingRepository.save(new Listing(crop, farmer.getName(), farmer.getPhone(), district,
+                qty, price, urgent, expiry, imageFile));
     }
 
     @Transactional(readOnly = true)
     public List<Listing> getListings() {
         return listingRepository.findAllByOrderByIdDesc();
+    }
+
+    /** খোঁজা ও ফিল্টার: তাড়াতাড়ি-বিক্রির বিজ্ঞাপন আগে, তারপর নতুনগুলো। মেয়াদ-শেষগুলো সবার শেষে। */
+    @Transactional(readOnly = true)
+    public List<Listing> searchListings(String q, boolean urgentOnly) {
+        String needle = q == null ? "" : q.trim().toLowerCase();
+        return listingRepository.findAllByOrderByIdDesc().stream()
+                .filter(l -> !urgentOnly || l.isUrgent())
+                .filter(l -> needle.isEmpty()
+                        || l.getTitle().toLowerCase().contains(needle)
+                        || l.getDistrict().toLowerCase().contains(needle))
+                .sorted(Comparator.<Listing, Boolean>comparing(Listing::isExpired)
+                        .thenComparing(Comparator.<Listing, Boolean>comparing(Listing::isUrgent).reversed()))
+                .toList();
+    }
+
+    /** হোম পেজের জন্য: মেয়াদ-শেষ নয় এমন সবচেয়ে নতুন কয়েকটি। */
+    @Transactional(readOnly = true)
+    public List<Listing> latestListings(int n, boolean urgentOnly) {
+        return listingRepository.findAllByOrderByIdDesc().stream()
+                .filter(l -> !l.isExpired())
+                .filter(l -> !urgentOnly || l.isUrgent())
+                .limit(n)
+                .toList();
     }
 
     /** শুধু বিজ্ঞাপনের মালিক (মোবাইল নম্বর মিললে) নিজের বিজ্ঞাপন পায়; নইলে null। */
@@ -145,10 +179,18 @@ public class FarmService {
                 .orElse(null);
     }
 
-    public void updateListing(String phone, Long id, String crop, String district, double qty, double price) {
+    /** newImage null হলে পুরোনো ছবি থেকে যায়; নইলে পুরোনোটা মুছে নতুনটা বসে। */
+    public void updateListing(String phone, Long id, String crop, String district, double qty, double price,
+                              boolean urgent, LocalDate expiry, String newImage) {
         Listing l = findOwnListing(phone, id);
-        if (l != null) {
-            l.update(crop, district, qty, price);
+        if (l == null) {
+            files.delete(newImage);   // মালিক না হলে আপলোড করা ছবি ফেলে দিই
+            return;
+        }
+        l.update(crop, district, qty, price, urgent, expiry);
+        if (newImage != null) {
+            files.delete(l.getImageFile());
+            l.setImageFile(newImage);
         }
     }
 
@@ -156,6 +198,7 @@ public class FarmService {
     public void deleteListing(String phone, Long id) {
         Listing l = findOwnListing(phone, id);
         if (l != null) {
+            files.delete(l.getImageFile());
             listingRepository.delete(l);
         }
     }

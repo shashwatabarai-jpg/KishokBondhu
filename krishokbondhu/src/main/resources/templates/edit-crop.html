@@ -5,12 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="#{title.edit}">কৃষকবন্ধু</title>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22&gt;&lt;text y=%22.9em%22 font-size=%2290%22&gt;🌾&lt;/text&gt;&lt;/svg&gt;">
   <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
 </head>
 <body>
   <div th:replace="~{nav :: nav}"></div>
   <main>
-    <h2 th:text="#{crop.edit.heading}">ফসল সম্পাদনা করুন</h2>
+    <h2 style="margin-top:.5rem" th:text="#{crop.edit.heading}">ফসল সম্পাদনা করুন</h2>
     <form class="box" method="post" th:action="@{/crops/{id}/edit(id=${crop.id})}">
       <div><label th:text="#{crops.type}">ফসলের ধরন</label>
         <input th:value="#{'crop.type.' + ${crop.type}}" disabled></div>
@@ -18,12 +20,14 @@
         <input id="name" name="name" th:value="${crop.name}" required></div>
       <div><label for="area" th:text="#{crops.area}">জমির পরিমাণ (একর)</label>
         <input id="area" name="area" type="number" step="0.01" min="0.01" th:value="${crop.areaInAcre}" required></div>
-      <div class="actions">
+      <div><label for="harvestDate" th:text="#{crops.harvest}">কাটার তারিখ (ঐচ্ছিক)</label>
+        <input id="harvestDate" name="harvestDate" type="date" th:value="${crop.harvestDate}"></div>
+      <div class="actions wide">
         <button class="btn" type="submit" th:text="#{btn.save}">সংরক্ষণ করুন</button>
         <a href="/crops" th:text="#{btn.cancel}">বাতিল</a>
       </div>
     </form>
   </main>
-  <footer th:text="#{app.name}">কৃষকবন্ধু</footer>
+  <div th:replace="~{nav :: footer}"></div>
 </body>
 </html>

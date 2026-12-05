@@ -10,5 +10,6 @@ public class Vegetable extends Crop {
     public Vegetable(String name, double area) { super(name, area); }
 
     @Override protected double yieldKgPerAcre() { return 4000; }
-    @Override public String getType() { return "vegetable"; }
+    @Override public int shelfLifeDays()        { return 5; }
+    @Override public String getType()           { return "vegetable"; }
 }
