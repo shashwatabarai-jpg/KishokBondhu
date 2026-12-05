@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="#{title.chat}">কৃষকবন্ধু</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22&gt;&lt;text y=%22.9em%22 font-size=%2290%22&gt;🌾&lt;/text&gt;&lt;/svg&gt;">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div th:replace="~{nav :: nav}"></div>
+  <main>
+    <div class="chatbox">
+      <div class="chat-head">
+        <div><b th:text="${info.otherName()}">নাম</b><small th:text="#{chat.about} + ' ' + ${info.title()}">বিষয়</small></div>
+        <a class="btn sm outline" href="/chat" th:text="#{chat.back}">সব বার্তা</a>
+      </div>
+      <div class="msgs" id="msgs" th:data-url="@{/chat/{id}/{b}/messages(id=${info.listingId()},b=${info.buyerPhone()})}">
+        <div class="bubble" th:each="m : ${chatMessages}" th:classappend="${m.mine()} ? 'mine' : 'theirs'">
+          <p th:text="${m.body()}">বার্তা</p><small th:text="${m.time()}">সময়</small>
+        </div>
+      </div>
+      <form id="chatForm" class="chat-form" method="post" th:action="@{/chat/{id}/{b}(id=${info.listingId()},b=${info.buyerPhone()})}">
+        <textarea name="text" maxlength="1000" required th:placeholder="#{chat.placeholder}"></textarea>
+        <button class="btn" type="submit" th:text="#{chat.send}">পাঠান</button>
+      </form>
+    </div>
+    <script src="/chat.js" defer></script>
+  </main>
+  <div th:replace="~{nav :: footer}"></div>
+</body>
+</html>

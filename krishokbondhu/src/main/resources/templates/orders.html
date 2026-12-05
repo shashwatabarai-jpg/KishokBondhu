@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="#{title.orders}">কৃষকবন্ধু</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22&gt;&lt;text y=%22.9em%22 font-size=%2290%22&gt;🌾&lt;/text&gt;&lt;/svg&gt;">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div th:replace="~{nav :: nav}"></div>
+  <main>
+    <div class="alert ok" th:if="${flashOk != null}" th:text="#{${flashOk}}">ঠিক আছে</div>
+    <div class="alert bad" th:if="${flashError != null}" th:text="#{${flashError}}">ত্রুটি</div>
+
+    <h2 style="margin-top:.5rem" th:text="#{orders.heading}">আমার অর্ডার</h2>
+    <p class="sub" th:text="#{orders.note(${commissionRate})}">কমিশন বিক্রেতার প্রাপ্য থেকে কাটা হয়।</p>
+
+    <div class="stats" th:if="${me.farmer}">
+      <div><b th:text="'৳' + ${#numbers.formatDecimal(doneTotal,1,0)}">0</b><span th:text="#{orders.sum.total}">মোট বিক্রি</span></div>
+      <div><b th:text="'৳' + ${#numbers.formatDecimal(doneFees,1,0)}">0</b><span th:text="#{orders.sum.fee}">কমিশন</span></div>
+      <div><b th:text="'৳' + ${#numbers.formatDecimal(doneNet,1,0)}">0</b><span th:text="#{orders.sum.net}">আপনার প্রাপ্য</span></div>
+    </div>
+    <div class="stats" th:unless="${me.farmer}">
+      <div><b th:text="'৳' + ${#numbers.formatDecimal(doneTotal,1,0)}">0</b><span th:text="#{orders.sum.spent}">মোট কেনা</span></div>
+    </div>
+
+    <div class="empty" th:if="${orders.isEmpty()}" th:text="#{orders.empty}">কোনো অর্ডার নেই।</div>
+    <div class="ocard" th:each="o : ${orders}">
+      <div class="head">
+        <h3 th:text="${o.cropName} + ' · ' + ${#numbers.formatDecimal(o.quantityKg,1,1)} + ' ' + #{unit.kg}">আলু</h3>
+        <span class="chip" th:classappend="${o.statusCode}" th:text="#{'order.status.' + ${o.statusCode}}">অপেক্ষায়</span>
+      </div>
+      <p class="meta" th:if="${me.farmer}" th:text="'👤 ' + #{order.buyer} + ': ' + ${o.buyerName} + ' · ' + ${o.buyerPhone}">ক্রেতা</p>
+      <p class="meta" th:unless="${me.farmer}" th:text="'👤 ' + #{order.seller} + ': ' + ${o.sellerName} + ' · ' + ${o.sellerPhone}">বিক্রেতা</p>
+      <div class="money">
+        <div><span th:text="#{market.price}">দাম</span><b th:text="'৳' + ${#numbers.formatDecimal(o.pricePerKg,1,1)}">0</b></div>
+        <div><span th:text="#{order.total}">মোট</span><b th:text="'৳' + ${#numbers.formatDecimal(o.totalAmount,1,2)}">0</b></div>
+        <div class="fee" th:if="${me.farmer}"><span th:text="#{order.fee(${o.commissionRatePercent})}">কমিশন</span><b th:text="'− ৳' + ${#numbers.formatDecimal(o.commissionAmount,1,2)}">0</b></div>
+        <div class="net" th:if="${me.farmer}"><span th:text="#{order.net}">আপনি পাবেন</span><b th:text="'৳' + ${#numbers.formatDecimal(o.sellerAmount,1,2)}">0</b></div>
+      </div>
+      <div class="actions">
+        <th:block th:if="${me.farmer}">
+          <form class="inline" method="post" th:action="@{/orders/{id}/accept(id=${o.id})}" th:if="${o.pending}">
+            <button class="btn sm" type="submit" th:text="'✔ ' + #{order.accept}">গ্রহণ</button></form>
+          <form class="inline" method="post" th:action="@{/orders/{id}/reject(id=${o.id})}" th:if="${o.pending}">
+            <button class="btn sm danger" type="submit" th:text="#{order.reject}">বাতিল</button></form>
+          <form class="inline" method="post" th:action="@{/orders/{id}/complete(id=${o.id})}" th:if="${o.accepted}">
+            <button class="btn sm gold" type="submit" th:text="'✅ ' + #{order.complete}">সম্পন্ন</button></form>
+        </th:block>
+        <form class="inline" method="post" th:action="@{/orders/{id}/cancel(id=${o.id})}" th:if="${!me.farmer and o.pending}"
+              th:data-confirm="#{order.cancel.confirm}" onsubmit="return confirm(this.dataset.confirm)">
+          <button class="btn sm danger" type="submit" th:text="#{order.cancel}">বাতিল</button></form>
+        <a class="btn sm outline" th:href="@{/chat/{id}/{b}(id=${o.listingId},b=${o.buyerPhone})}" th:text="'💬 ' + #{btn.chat}">চ্যাট</a>
+        <small class="meta" th:text="${o.createdText}">তারিখ</small>
+      </div>
+    </div>
+  </main>
+  <div th:replace="~{nav :: footer}"></div>
+</body>
+</html>

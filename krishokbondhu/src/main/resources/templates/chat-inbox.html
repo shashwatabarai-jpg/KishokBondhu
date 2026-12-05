@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="#{title.chat}">কৃষকবন্ধু</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22&gt;&lt;text y=%22.9em%22 font-size=%2290%22&gt;🌾&lt;/text&gt;&lt;/svg&gt;">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div th:replace="~{nav :: nav}"></div>
+  <main>
+    <h2 style="margin-top:.5rem" th:text="#{chat.heading}">আমার বার্তা</h2>
+    <div class="empty" th:if="${conversations.isEmpty()}" th:text="#{chat.empty}">এখনও কোনো কথোপকথন নেই।</div>
+    <a class="convo" th:each="c : ${conversations}" th:href="@{/chat/{id}/{b}(id=${c.listingId()},b=${c.buyerPhone()})}">
+      <span class="avatar" th:text="${#strings.substring(c.otherName(),0,1)}">ক</span>
+      <span class="t"><b th:text="${c.otherName()} + ' · ' + ${c.title()}">নাম</b><span th:text="${c.lastBody()}">বার্তা</span></span>
+      <small th:text="${c.lastTime()}">সময়</small>
+    </a>
+  </main>
+  <div th:replace="~{nav :: footer}"></div>
+</body>
+</html>
